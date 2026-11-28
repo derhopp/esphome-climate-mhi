@@ -91,7 +91,8 @@ bool MhiClimate::on_receive(remote_base::RemoteReceiveData data) {
     bytes[a_byte] = byte;
   }
 
-  ESP_LOGD(TAG, "Received bytes: %s", format_hex_pretty(bytes, MHI_FRAME_SIZE).c_str());
+  char hex_buffer[format_hex_pretty_size(MHI_FRAME_SIZE)];
+  ESP_LOGD(TAG, "Received bytes: %s", format_hex_pretty_to(hex_buffer, bytes, MHI_FRAME_SIZE));
 
   // Check the static bytes
   if (bytes[0] != 0x52 || bytes[1] != 0xAE || bytes[2] != 0xC3 || bytes[3] != 0x1A || bytes[4] != 0xE5) {
@@ -322,7 +323,8 @@ void MhiClimate::transmit_state() {
   remote_state[16] = ~remote_state[15];
   remote_state[18] = ~remote_state[17];
 
-  ESP_LOGD(TAG, "Sent bytes: %s", format_hex_pretty(remote_state, MHI_FRAME_SIZE).c_str());
+  char hex_buffer[format_hex_pretty_size(MHI_FRAME_SIZE)];
+  ESP_LOGD(TAG, "Sent bytes: %s", format_hex_pretty_to(hex_buffer, remote_state, MHI_FRAME_SIZE));
 
   auto transmit = this->transmitter_->transmit();
   auto *transmit_data = transmit.get_data();
